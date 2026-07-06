@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GharKhoj 2.0 — Real Estate Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#" onclick="goHome()">
+      <div class="logo-icon">🏛</div>
+      <span class="logo-text">GharKhoj<span>2.0</span></span>
+    </a>
+    <div class="nav-right">
+      <div id="userInfo">
+        <span class="user-name" id="navUserName"></span>
+        <span class="role-badge" id="roleBadge" onclick="openRoleSwitch()"></span>
+        <button class="nav-btn" onclick="showProfilePage()">👤 Profile</button>
+        <button class="nav-btn" onclick="logout()">Sign Out</button>
+      </div>
+      <div id="authButtons">
+        <button class="nav-btn" onclick="showLogin()">Sign In</button>
+        <button class="nav-btn primary" onclick="showRegister()">Register</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- TABS -->
+<div class="tabs" id="mainTabs">
+  <div class="tabs-inner" id="tabList"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<!-- HERO SECTION -->
+<div id="heroSection">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <h1>India's Most <span>Trusted</span> Real Estate Platform</h1>
+        <p>Discover premium properties, manage listings, and close deals — all in one elegant workspace.</p>
+        <div class="hero-btns">
+          <button class="btn btn-emerald" onclick="showLogin()" style="padding:14px 28px;font-size:1rem;">Get Started</button>
+          <button class="btn btn-outline" onclick="showRegister()" style="padding:14px 28px;font-size:1rem;color:#fff;border-color:rgba(255,255,255,.4);">Create Account</button>
+        </div>
+      </div>
+      <div class="hero-img-grid">
+        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80" alt="Property"/>
+        <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&q=80" alt="Interior"/>
+        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&q=80" alt="Modern Home"/>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH SECTION -->
+<div id="authSection" style="display:none;">
+  <!-- LOGIN -->
+  <div id="loginCard" class="auth-card">
+    <div class="auth-header">
+      <h2>Welcome Back</h2>
+      <p>Sign in to your GharKhoj2.0 account</p>
+    </div>
+    <div class="form-row"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+    <div class="form-row"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+    <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="doLogin()">Sign In</button>
+    <div class="auth-toggle">Don't have an account? <a onclick="showRegister()">Register here</a></div>
+    <div class="auth-toggle" style="margin-top:16px;">
+      <a onclick="showAdminLogin()" style="color:var(--text3);font-size:0.85rem;text-decoration:underline;">Admin Portal</a>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div id="adminLoginCard" class="auth-card" style="display:none;">
+    <div class="auth-header">
+      <h2>Admin Portal</h2>
+      <p>Secure access for platform administrators</p>
+    </div>
+    <div class="form-row"><label>Admin Email</label><input type="email" id="adminEmail" placeholder="admin@example.com"/></div>
+    <div class="form-row"><label>Password</label><input type="password" id="adminPass" placeholder="••••••••"/></div>
+    <button class="btn btn-navy btn-full" style="margin-top:8px;background:var(--navy);color:#fff;" onclick="doAdminLogin()">Secure Login</button>
+    <div class="auth-toggle" style="margin-top:16px;">
+      <a onclick="showLogin()" style="color:var(--text3);font-size:0.85rem;">← Back to Standard Login</a>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div id="registerCard" class="auth-card" style="display:none;max-width:500px;">
+    <div class="auth-header">
+      <h2>Create Account</h2>
+      <p>Join the GharKhoj2.0 community</p>
+    </div>
+    <div class="two-col">
+      <div class="form-row"><label>Full Name</label><input type="text" id="regName" placeholder="Full name"/></div>
+      <div class="form-row"><label>Phone</label><input type="tel" id="regPhone" placeholder="10-digit number"/></div>
+    </div>
+    <div class="form-row"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+    <div class="form-row"><label>Password</label><input type="password" id="regPass" placeholder="Min 6 characters"/></div>
+    <div class="form-row">
+      <label>Role</label>
+      <select id="regRole" onchange="toggleRoleFields()">
+        <option value="client">Client (Buy/Rent)</option>
+        <option value="owner">Property Owner</option>
+        <option value="agent">Real Estate Agent</option>
+      </select>
+    </div>
+    <div id="clientFields">
+      <div class="form-row"><label>Client Type</label>
+        <select id="regClientType"><option value="">-- Select --</option><option value="individual">Individual</option><option value="corporate">Corporate</option></select>
+      </div>
+      <div class="form-row"><label>Budget (₹)</label><input type="number" id="regBudget" placeholder="Max budget"/></div>
+    </div>
+    <div id="agentFields" style="display:none;">
+      <div class="form-row"><label>Commission Rate (%)</label><input type="number" id="regCommission" placeholder="e.g. 2.5" step="0.01"/></div>
+    </div>
+    <button class="btn btn-emerald btn-full" style="margin-top:8px;" onclick="doRegister()">Create Account</button>
+    <div class="auth-toggle">Already have an account? <a onclick="showLogin()">Sign in</a></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashSection" style="display:none;">
+  <main>
+    <!-- CLIENT PAGES -->
+    <div id="page-browse" class="page">
+      <h1 class="page-title">Browse Properties</h1>
+      <p class="page-sub">Discover your perfect property from our active listings</p>
+      <div class="filter-bar">
+        <div class="form-row"><label>City</label>
+          <select id="f-city" onchange="filterLocalityDropdown('f-locality','f-city')"><option value="">All Cities</option></select>
+        </div>
+        <div class="form-row"><label>Locality</label>
+          <select id="f-locality" disabled><option value="">All Localities</option></select>
+        </div>
+        <div class="form-row"><label>Type</label>
+          <select id="f-type"><option value="">All Types</option><option value="flat">Flat</option><option value="house">House</option><option value="land">Land</option></select>
+        </div>
+        <div class="form-row"><label>Listing</label>
+          <select id="f-listing-type"><option value="">Any</option><option value="rent">Rent</option><option value="sale">Sale</option></select>
+        </div>
+        <div class="form-row"><label>Min Price (₹)</label><input type="number" id="f-min" placeholder="0"/></div>
+        <div class="form-row"><label>Max Price (₹)</label><input type="number" id="f-max" placeholder="Any"/></div>
+        <button class="btn btn-primary" onclick="loadBrowse()">🔍 Search</button>
+      </div>
+      <div id="browseGrid" class="prop-grid"></div>
+    </div>
+
+    <div id="page-myvisits" class="page">
+      <h1 class="page-title">My Visits</h1>
+      <p class="page-sub">Manage your scheduled and past property visits</p>
+      <div id="myVisitsContainer"></div>
+    </div>
+
+    <div id="page-mytransactions" class="page">
+      <h1 class="page-title">My Transactions</h1>
+      <p class="page-sub">Your past purchases and rental history</p>
+      <div id="myTxnContainer"></div>
+    </div>
+
+    <!-- AGENT PAGES -->
+    <div id="page-unlisted" class="page">
+      <h1 class="page-title">Unlisted Properties</h1>
+      <p class="page-sub">Properties registered without an active listing — ready to list</p>
+      <div id="unlistedContainer"></div>
+    </div>
+
+    <div id="page-mylistings" class="page">
+      <h1 class="page-title">My Active Listings</h1>
+      <p class="page-sub">Track your listings and expected commissions</p>
+      <div id="myListingsContainer"></div>
+    </div>
+
+    <div id="page-visits-agent" class="page">
+      <h1 class="page-title">Visit Manager</h1>
+      <p class="page-sub">View and update client visit statuses</p>
+      <div id="agentVisitsContainer"></div>
+    </div>
+
+    <div id="page-transactions-agent" class="page">
+      <h1 class="page-title">Completed Transactions</h1>
+      <p class="page-sub">Your success board — finalized deals and commissions earned</p>
+      <div id="agentTxnContainer"></div>
+    </div>
+
+    <!-- OWNER PAGES -->
+    <div id="page-register-property" class="page">
+      <h1 class="page-title">Register Property</h1>
+      <p class="page-sub">Add a new property to your portfolio</p>
+      <div class="section-card" style="max-width:640px;">
+        <div class="two-col">
+          <div class="form-row"><label>City</label>
+            <select id="rp-city" onchange="filterLocalityDropdown('rp-locality','rp-city')"><option value="">-- Select City --</option></select>
+          </div>
+          <div class="form-row"><label>Locality</label>
+            <select id="rp-locality" disabled><option value="">-- Select Locality --</option></select>
+          </div>
+        </div>
+        <div class="form-row"><label>Full Address</label><input type="text" id="rp-address" placeholder="House no, street, area"/></div>
+        <div class="two-col">
+          <div class="form-row"><label>Property Type</label>
+            <select id="rp-type" onchange="renderAmenityFields()">
+              <option value="flat">Flat</option>
+              <option value="house">House</option>
+              <option value="land">Land</option>
+            </select>
+          </div>
+          <div class="form-row"><label>Size (sq.ft)</label><input type="number" id="rp-size" placeholder="e.g. 1200"/></div>
+        </div>
+        <div class="two-col">
+          <div class="form-row"><label>Built Year</label><input type="number" id="rp-year" placeholder="e.g. 2018"/></div>
+          <div class="form-row"><label>Bedrooms</label><input type="number" id="rp-bed" placeholder="e.g. 3"/></div>
+        </div>
+        <hr class="divider"/>
+        <div id="amenitySection"></div>
+        <button class="btn btn-emerald" onclick="registerProperty()">✓ Register Property</button>
+      </div>
+    </div>
+
+    <div id="page-portfolio" class="page">
+      <h1 class="page-title">My Portfolio</h1>
+      <p class="page-sub">Your owned properties and their current status</p>
+      <div id="portfolioContainer"></div>
+    </div>
+
+    <div id="page-owner-performance" class="page">
+      <h1 class="page-title">Performance</h1>
+      <p class="page-sub">Transaction history for your properties</p>
+      <div id="ownerPerfContainer"></div>
+    </div>
+
+    <!-- ADMIN PAGES -->
+    <div id="page-admin-overview" class="page">
+      <h1 class="page-title">Admin Overview</h1>
+      <p class="page-sub">Platform-wide metrics and controls</p>
+      <div class="stats-grid" id="adminStats"></div>
+      <!-- Revenue Split -->
+      <div class="section-card" id="revenueSection" style="margin-bottom:24px;">
+        <div class="section-header"><h3 class="section-title">💰 Revenue Breakdown</h3></div>
+        <div class="stats-grid" id="revenueStats"></div>
+      </div>
+      <!-- Agent Performance -->
+      <div class="section-card" id="agentPerfSection" style="margin-bottom:24px;">
+        <div class="section-header"><h3 class="section-title">🏆 Agent Performance</h3></div>
+        <div class="table-wrap" id="agentPerfTable"></div>
+      </div>
+      <div class="section-card">
+        <div class="section-header"><h3 class="section-title">📜 All Transactions</h3></div>
+        <div class="table-wrap" id="adminTxnTable"></div>
+      </div>
+    </div>
+
+    <div id="page-admin-users" class="page">
+      <h1 class="page-title">User Management</h1>
+      <p class="page-sub">View and manage all platform users</p>
+      <div class="table-wrap" id="adminUsersTable"></div>
+    </div>
+
+    <div id="page-admin-properties" class="page">
+      <h1 class="page-title">All Properties</h1>
+      <p class="page-sub">Master list of every registered property</p>
+      <div id="adminPropsContainer"></div>
+    </div>
+
+    <div id="page-admin-listings" class="page">
+      <h1 class="page-title">All Listings</h1>
+      <p class="page-sub">Full listing management across the platform</p>
+      <div id="adminListingsContainer"></div>
+    </div>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="propertyModal">
+  <div class="modal" style="max-width:720px;">
+    <button class="modal-close" onclick="closeModal('propertyModal')">✕</button>
+    <div id="propertyModalContent"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="visitModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('visitModal')">✕</button>
+    <h2 class="modal-title">Schedule a Visit</h2>
+    <div id="visitModalContent"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="listingModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('listingModal')">✕</button>
+    <h2 class="modal-title">Create New Listing</h2>
+    <div id="listingModalContent"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="txnModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('txnModal')">✕</button>
+    <h2 class="modal-title">Record Transaction</h2>
+    <div id="txnModalContent"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="roleSwitchModal">
+  <div class="modal" style="max-width:360px;">
+    <button class="modal-close" onclick="closeModal('roleSwitchModal')">✕</button>
+    <h2 class="modal-title">Switch Role View</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:20px;">You have multiple roles. Select which dashboard to use:</p>
+    <div id="roleSwitchOptions" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<!-- AGENT PROFILE MODAL -->
+<div class="modal-overlay" id="agentModal">
+  <div class="modal" style="max-width:480px;">
+    <button class="modal-close" onclick="closeModal('agentModal')">✕</button>
+    <h2 class="modal-title">Agent Profile</h2>
+    <div id="agentModalContent"></div>
+  </div>
+</div>
+
+<!-- USER PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal" style="max-width:500px;">
+    <button class="modal-close" onclick="closeModal('profileModal')">✕</button>
+    <h2 class="modal-title">👤 My Profile</h2>
+    <div id="profileModalContent"></div>
+  </div>
+</div>
+
+<!-- TEAM CONTRIBUTION OVERLAY -->
+<div class="team-overlay" id="teamModal">
+  <div class="mesh-bg"></div>
+  <button class="team-close" onclick="closeTeamModal()">✕</button>
+  <h1 class="team-title">Meet the Architects</h1>
+  
+  <div class="team-grid">
+    <div class="team-card" style="--accent: #06b6d4; --accent-glow: rgba(6, 182, 212, 0.3); animation-delay: 0.15s;">
+      <div class="tc-name">Om Rai</div>
+      <div class="tc-role">Database Logic & Query Design</div>
+      <div class="tc-desc">Designed structured database logic, implemented complex queries, and ensured data consistency using constraints and triggers across property, listing, and transaction systems.</div>
+    </div>
+    
+    <div class="team-card" style="--accent: #10b981; --accent-glow: rgba(16, 185, 129, 0.3); animation-delay: 0.30s;">
+      <div class="tc-name">Suryanshu Singh</div>
+      <div class="tc-role">Backend & API Systems</div>
+      <div class="tc-desc">Built backend using express and mysql, handling API development, role-based access, and managing the complete workflow from property to transaction.</div>
+    </div>
+    
+    <div class="team-card" style="--accent: #8b5cf6; --accent-glow: rgba(139, 92, 246, 0.3); animation-delay: 0.45s;">
+      <div class="tc-name">Siddhant Vats</div>
+      <div class="tc-role">UI/UX & Frontend System</div>
+      <div class="tc-desc">Designed and developed the full frontend interface, translating database operations into interactive dashboards for agents, owners, and clients.</div>
+    </div>
+    
+    <div class="team-card" style="--accent: #f59e0b; --accent-glow: rgba(245, 158, 11, 0.3); animation-delay: 0.60s;">
+      <div class="tc-name">Sumit Kumar</div>
+      <div class="tc-role">Integration & Testing</div>
+      <div class="tc-desc">Integrated frontend, backend, and database, tested complete workflows, and resolved issues related to API responses, data handling, and system flow.</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <div class="logo" style="margin-bottom:16px;">
+        <div class="logo-icon">🏛</div>
+        <span class="logo-text">GharKhoj<span>2.0</span></span>
+      </div>
+      <p style="color:var(--text3);font-size:.9rem;line-height:1.6;margin-bottom:20px;max-width:280px;">India's most trusted real estate platform. Discover premium properties, manage listings, and close deals securely.</p>
+      <div class="team-btn-wrapper">
+        <button class="team-btn" onclick="openTeamModal()">Team Contribution ✨</button>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4 class="footer-heading">Quick Links</h4>
+      <a href="#" class="footer-link" onclick="event.preventDefault(); goHome();">Home</a>
+      <a href="#" class="footer-link" onclick="event.preventDefault(); showLogin();">Sign In</a>
+      <a href="#" class="footer-link" onclick="event.preventDefault(); showRegister();">Create Account</a>
+    </div>
+    <div class="footer-col">
+      <h4 class="footer-heading">Contact Us</h4>
+      <p class="footer-contact">📍 IIIT Guwahati</p>
+      <p class="footer-contact">📞 +91 98765 43210</p>
+      <p class="footer-contact">✉ siddhant.vats24b@iiitg.ac.in</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 GharKhoj 2.0. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ─── AI HYBRID AGENT CHAT WIDGET ───────────────────────────────────────── -->
+
+<!-- Floating trigger button -->
+<button class="ai-fab" id="aiFab" onclick="toggleAiChat()" title="Ask AI Assistant">
+  <span class="ai-fab-icon">✦</span>
+  <span class="ai-fab-label">AI</span>
+  <span class="ai-fab-pulse"></span>
+</button>
+
+<!-- Chat Panel -->
+<div class="ai-chat-panel" id="aiChatPanel">
+  <!-- Header -->
+  <div class="ai-chat-header">
+    <div class="ai-chat-header-left">
+      <div class="ai-chat-avatar">✦</div>
+      <div>
+        <div class="ai-chat-title">GharKhoj AI</div>
+        <div class="ai-chat-subtitle" id="aiChatSubtitle">Hybrid SQL + RAG Agent</div>
+      </div>
+    </div>
+    <div class="ai-chat-header-actions">
+      <button class="ai-icon-btn" onclick="clearAiChat()" title="Clear chat">🗑</button>
+      <button class="ai-icon-btn" onclick="toggleAiChat()" title="Close">✕</button>
+    </div>
+  </div>
+
+  <!-- Mode info bar -->
+  <div class="ai-mode-bar" id="aiModeBar" style="display:none;">
+    <span class="ai-mode-badge" id="aiModeBadge"></span>
+    <span class="ai-mode-desc" id="aiModeDesc"></span>
+  </div>
+
+  <!-- Messages -->
+  <div class="ai-messages" id="aiMessages">
+    <!-- Welcome message -->
+    <div class="ai-msg ai-msg-bot">
+      <div class="ai-msg-bubble">
+        <p>👋 Hi! I'm GharKhoj's AI assistant powered by <strong>Gemini</strong>.</p>
+        <p style="margin-top:8px;">I can help you:</p>
+        <ul style="margin:6px 0 0 16px;line-height:1.8;">
+          <li>🔍 <strong>Search properties</strong> — "Show 3BHK flats under 50L in Guwahati"</li>
+          <li>📚 <strong>Get information</strong> — "What documents do I need to buy a flat?"</li>
+          <li>📊 <strong>Explore listings</strong> — "List all active rentals"</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Typing indicator (hidden by default) -->
+  <div class="ai-typing" id="aiTyping" style="display:none;">
+    <div class="ai-typing-avatar">✦</div>
+    <div class="ai-typing-dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- Suggestion chips -->
+  <div class="ai-chips" id="aiChips">
+    <button class="ai-chip" onclick="sendAiChip(this)">🏠 3BHK flats under 50L</button>
+    <button class="ai-chip" onclick="sendAiChip(this)">🏢 Active rentals in Mumbai</button>
+    <button class="ai-chip" onclick="sendAiChip(this)">📋 Buying process in India</button>
+    <button class="ai-chip" onclick="sendAiChip(this)">📊 Total properties listed</button>
+  </div>
+
+  <!-- Input area -->
+  <div class="ai-input-row">
+    <textarea class="ai-input" id="aiInput" rows="1"
+      placeholder="Ask anything about properties..."
+      onkeydown="aiInputKeydown(event)"
+      oninput="autoResizeAiInput(this)"></textarea>
+    <button class="ai-send-btn" id="aiSendBtn" onclick="sendAiMessage()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <path d="M22 2L11 13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
